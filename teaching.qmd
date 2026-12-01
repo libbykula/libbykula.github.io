@@ -21,3 +21,76 @@ format: html
 - **APEC 1101 & 1101H: Principles of Microeconomics**  
 - **APEC 8001-2: Microeconomics I & II**  
 
+# Guest Lecture
+**"Pricing nature — ecosystem services and the limits of valuation"** for St. Catherine University's Environmental Economics and Policy Course on Nov. 5, 2026
+```{=html}
+<div id="slides">
+  <div id="stage"><canvas id="pdf-canvas"></canvas></div>
+  <div id="controls">
+    <button id="prev" aria-label="Previous">‹</button>
+    <span id="pageinfo">…</span>
+    <button id="next" aria-label="Next">›</button>
+    <button id="fs" aria-label="Fullscreen">⛶</button>
+  </div>
+</div>
+
+<style>
+  #slides { max-width: 960px; margin: 1.5rem auto; background: #111;
+            border-radius: 10px; overflow: hidden;
+            box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+  #slides:fullscreen { max-width: none; margin: 0; border-radius: 0;
+                       display: flex; flex-direction: column; justify-content: center; }
+  #stage { display: flex; justify-content: center; align-items: center; }
+  #pdf-canvas { display: block; }
+  #controls { display: flex; justify-content: center; align-items: center;
+              gap: 1rem; padding: .5rem; color: #eee; font-size: .9rem; }
+  #controls button { background: none; border: 1px solid #555; color: #eee;
+                     border-radius: 6px; padding: .2rem .8rem; font-size: 1.2rem;
+                     cursor: pointer; }
+  #controls button:hover { background: #333; }
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+  const box = document.getElementById("slides");
+  const canvas = document.getElementById("pdf-canvas");
+  const ctx = canvas.getContext("2d");
+  const info = document.getElementById("pageinfo");
+  let pdf, num = 1;
+
+  async function render() {
+    const page = await pdf.getPage(num);
+    const base = page.getViewport({ scale: 1 });
+    const maxW = box.clientWidth;
+    const maxH = document.fullscreenElement ? window.innerHeight - 60 : Infinity;
+    const scale = Math.min(maxW / base.width, maxH / base.height);
+    const dpr = window.devicePixelRatio || 1;
+    const vp = page.getViewport({ scale: scale * dpr });
+    canvas.width = vp.width;
+    canvas.height = vp.height;
+    canvas.style.width = vp.width / dpr + "px";
+    canvas.style.height = vp.height / dpr + "px";
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    info.textContent = `${num} / ${pdf.numPages}`;
+  }
+
+  const go = (n) => { if (n >= 1 && n <= pdf.numPages) { num = n; render(); } };
+
+  pdfjsLib.getDocument("guest_lecture.pdf").promise.then((p) => { pdf = p; render(); });
+
+  document.getElementById("prev").onclick = () => go(num - 1);
+  document.getElementById("next").onclick = () => go(num + 1);
+  document.getElementById("fs").onclick = () =>
+    document.fullscreenElement ? document.exitFullscreen() : box.requestFullscreen();
+  document.addEventListener("keydown", (e) => {
+    if (!pdf) return;
+    if (e.key === "ArrowRight" || e.key === " ") go(num + 1);
+    if (e.key === "ArrowLeft") go(num - 1);
+  });
+  window.addEventListener("resize", () => pdf && render());
+  document.addEventListener("fullscreenchange", () => pdf && render());
+</script>
+```
